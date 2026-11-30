@@ -36,7 +36,7 @@ I added service tests for creating, finding, updating, and rejecting smart bins.
 
 ## 5. Debugging video
 
-- Video: see Debugging video mp4 File in zip, duration under 3 minutes.
+- Video: see Debugging video mp4 File in zip from ecampus, duration under 3 minutes.
 - The video shows a conditional breakpoint, the call stack, a watch expression, and changing a value while paused.
 - Since my previous version, I learned to use a conditional breakpoint, check the call stack and a watch expression, and change a value while the program is paused.
 
