@@ -1,5 +1,7 @@
 # Submission Evidence
 
+- GitHub repository: [SmartBin Backend](https://github.com/Jorie404/smartbin-backend)
+
 ## 1. Static code analysis
 
 I use Checkstyle to check the Java source code.
