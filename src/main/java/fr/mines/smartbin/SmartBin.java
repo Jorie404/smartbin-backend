@@ -1,5 +1,9 @@
 package fr.mines.smartbin;
 
+/**
+ * Represents a smart bin and stores its current fill level and weight.
+ */
+
 public class SmartBin {
 
     private String id;
@@ -51,6 +55,12 @@ public class SmartBin {
         this.weight = weight;
         updateCollectionStatus();
     }
+
+    /**
+     * Checks whether this bin has reached a collection threshold.
+     *
+     * @return true if the fill level or weight has reached its threshold
+     */
 
     public boolean isNeedsCollection() {
         return needsCollection;

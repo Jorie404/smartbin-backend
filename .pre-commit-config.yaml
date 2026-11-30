@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: checkstyle
+        name: Run Maven Checkstyle
+        entry: mvn checkstyle:check
+        language: system
+        pass_filenames: false
+        always_run: true
+        verbose: true

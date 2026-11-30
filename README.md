@@ -1,16 +1,8 @@
 # SmartBin Backend
 
-This project is a small Java backend for managing smart bins. I created it to practise Maven build automation as part of the TFSD course.
+I made this small Java backend to manage smart bins. It has a REST API to create, list, find, and update bins.
 
-## Features
-
-- Create and list smart bins
-- Retrieve a bin by its ID
-- Update fill level and weight
-- Check whether a bin needs collection
-- Validate input data
-
-A bin needs collection when its fill level reaches 80% or its weight reaches 48 kg. Data is stored in memory and is reset when the application restarts.
+A bin needs collection when its fill level is at least 80% or its weight is at least 48 kg. The data is stored in memory, so it resets when the application stops.
 
 ## Requirements
 
@@ -19,38 +11,71 @@ A bin needs collection when its fill level reaches 80% or its weight reaches 48 
 
 ## Build
 
-Run this command from the project root:
-
-    mvn clean package
+```bash
+mvn clean package
+```
 
 ## Test
 
-    mvn test
+```bash
+mvn test
+```
 
 ## Run
 
-    java -jar target/smartbin-backend-1.0.0.jar
+```bash
+java -jar target/smartbin-backend-1.0.0.jar
+```
 
-The API is available at http://localhost:8080.
+The API runs at `http://localhost:8080`.
 
 ## API examples
 
 Create a bin:
 
-    curl -X POST http://localhost:8080/api/bins -H "Content-Type: application/json" -d '{"id":"BIN-001","fillLevel":85,"weight":30}'
+```bash
+curl -i -X POST http://localhost:8080/api/bins \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"BIN-001","fillLevel":85,"weight":30}'
+```
 
 List all bins:
 
-    curl http://localhost:8080/api/bins
+```bash
+curl http://localhost:8080/api/bins
+```
 
-Retrieve a bin:
+Find one bin:
 
-    curl http://localhost:8080/api/bins/BIN-001
+```bash
+curl http://localhost:8080/api/bins/BIN-001
+```
 
 Update a bin:
 
-    curl -X PUT http://localhost:8080/api/bins/BIN-001 -H "Content-Type: application/json" -d '{"id":"BIN-001","fillLevel":40,"weight":20}'
+```bash
+curl -i -X PUT http://localhost:8080/api/bins/BIN-001 \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"BIN-001","fillLevel":40,"weight":20}'
+```
 
-## Build configuration
+## Code checks
 
-The Maven configuration is defined in pom.xml. The project version is 1.0.0, Java 21 is used for compilation, Spring Web provides the REST API, and the Spring Boot Maven Plugin packages the application as an executable JAR.
+Run Checkstyle:
+
+```bash
+mvn checkstyle:check
+```
+
+To run Checkstyle before each Git commit, install pre-commit and the hook:
+
+```bash
+pipx install pre-commit
+pre-commit install
+```
+
+To run the hook manually on all files:
+
+```bash
+pre-commit run --all-files
+```
