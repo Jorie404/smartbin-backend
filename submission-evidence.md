@@ -66,3 +66,9 @@ I added short Javadocs to the main smart bin classes and service methods.
 I wrote a short tutorial to show how to create, check, and update a smart bin.
 
 - Tutorial: [tutorial.md](https://github.com/Jorie404/smartbin-backend/blob/main/docs/tutorials/tutorial.md)
+
+## 10. GitHub Release
+
+I created a release for my SmartBin Backend project.
+
+- Release: [SmartBin Backend 1.0.0](https://github.com/Jorie404/smartbin-backend/releases/tag/v1.0.0)
