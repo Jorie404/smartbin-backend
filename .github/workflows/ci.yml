@@ -70,3 +70,60 @@ jobs:
           name: checkstyle-report
           path: target/checkstyle-result.xml
 
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [build-and-test, code-analysis]
+    if: startsWith(github.ref, 'refs/tags/')
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download CI artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Generate changelog
+        run: |
+          CURRENT_TAG="$GITHUB_REF_NAME"
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 "${CURRENT_TAG}^" 2>/dev/null || true)
+
+          echo "# Changes in $CURRENT_TAG" > CHANGELOG.md
+          echo "" >> CHANGELOG.md
+
+          if [ -n "$PREVIOUS_TAG" ]; then
+            git log "$PREVIOUS_TAG..$CURRENT_TAG" --pretty=format:"- %s (%h)" >> CHANGELOG.md
+          else
+            git log "$CURRENT_TAG" --pretty=format:"- %s (%h)" >> CHANGELOG.md
+          fi
+
+          echo "" >> CHANGELOG.md
+          cat CHANGELOG.md
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+
+          cp artifacts/smartbin-java-21/*.jar release/
+
+          cd artifacts
+          zip -r ../release/test-reports-java-21.zip test-reports-java-21
+          zip -r ../release/test-reports-java-25.zip test-reports-java-25
+          zip -r ../release/checkstyle-report.zip checkstyle-report
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/* \
+            --title "SmartBin $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md
+
