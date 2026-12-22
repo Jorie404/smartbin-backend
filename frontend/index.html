@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>SmartBin Dashboard</h1>
+                <p>Monitor fill levels and collection status.</p>
+            </div>
+            <button id="refresh-btn">Refresh</button>
+        </header>
+
+        <p id="message">Loading bins...</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Bin ID</th>
+                    <th>Fill Level</th>
+                    <th>Weight</th>
+                    <th>Collection Status</th>
+                </tr>
+            </thead>
+            <tbody id="bin-list"></tbody>
+        </table>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
