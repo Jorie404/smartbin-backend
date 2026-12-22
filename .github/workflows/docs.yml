@@ -1,0 +1,87 @@
+
+name: SmartBin Documentation
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-docs:
+    name: Build documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Install Pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+
+      - name: Generate Javadoc
+        run: mvn -B javadoc:javadoc
+
+      - name: Build documentation website
+        run: |
+          mkdir -p site
+
+          cp docs/index.html site/index.html
+
+          pandoc README.md -s \
+            --metadata title="SmartBin Project Guide" \
+            -o site/guide.html
+
+          pandoc docs/tutorials/tutorial.md -s \
+            --metadata title="SmartBin Tutorial" \
+            -o site/tutorial.html
+
+          if [ -f target/reports/apidocs/index.html ]; then
+            cp -r target/reports/apidocs site/apidocs
+          elif [ -f target/site/apidocs/index.html ]; then
+            cp -r target/site/apidocs site/apidocs
+          else
+            echo "Javadoc output not found"
+            exit 1
+          fi
+
+          touch site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload documentation
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-docs:
+    name: Deploy documentation
+    needs: build-docs
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
