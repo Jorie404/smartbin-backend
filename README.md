@@ -80,7 +80,7 @@ To run the hook manually on all files:
 pre-commit run --all-files
 ```
 
-## Docker Deployment (Lecture 6–7)
+## Docker Deployment (Lecture 6)
 
 ### Architecture
 
@@ -172,3 +172,115 @@ docker compose down
 ```
 
 The backend stores data in memory. All bin data is lost when the backend container is restarted.
+
+
+## Application Observability (Lecture 7)
+
+The SmartBin application from Lecture 6 is extended with Prometheus metrics, structured JSON logging and Grafana dashboards.
+
+### 1. Monitoring Architecture
+
+The Docker Compose stack contains four services:
+
+- Backend: Spring Boot REST API and metrics endpoint.
+- Frontend: existing SmartBin web dashboard.
+- Prometheus: collects backend metrics every 5 seconds.
+- Grafana: visualizes metrics using a provisioned Prometheus data source.
+
+The frontend from Lecture 6 is retained. All four services are managed by a single Compose file.
+
+### 2. Deployment
+
+Start the complete stack:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+| Service | URL |
+|---|---|
+| SmartBin frontend | http://localhost:8081 |
+| Backend API | http://localhost:8080/api/bins |
+| Metrics endpoint | http://localhost:8080/metrics |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
+
+The Grafana data source and dashboard are automatically provisioned from configuration files.
+
+### 3. Prometheus Metrics
+
+The application exposes three main types of metrics:
+
+- `http_server_requests_seconds_count`: HTTP request count by endpoint, method and status.
+- `http_server_requests_seconds_bucket`: request duration histogram.
+- `smartbin_collection_required`: number of bins requiring collection.
+
+Check the metrics:
+
+```bash
+curl http://localhost:8080/metrics
+```
+
+Instrumentation commit:
+https://github.com/Jorie404/smartbin-backend/commit/6b09af8354606ed399e523912639e27acd060eba
+
+### 4. Structured Logging
+
+Application logs are written in JSON format. Each log contains a timestamp, level, message and trace_id.
+
+A unique trace ID is generated for each HTTP request and shared by all logs produced during that request. It is also returned in the X-Trace-Id response header. System logs use "system" as their trace ID.
+
+Check the logs:
+
+```bash
+docker logs "$(docker compose ps -q backend)" 2>&1 | jq '.'
+```
+
+### 5. Grafana Dashboard
+
+The exported dashboard is available in `grafana-dashboard.json`.
+
+It contains five panels:
+
+- Request Rate
+- Request Latency (p50 & p95)
+- Bins Requiring Collection
+- HTTP Error Rate
+- Application Health
+
+The dashboard is automatically loaded when Grafana starts.
+
+### 6. Failure Detection
+
+A dedicated demonstration endpoint returns HTTP 500 to simulate an application failure. It is enabled through the SMARTBIN_DEMO_ENABLED environment variable.
+
+```bash
+curl -i http://localhost:8080/api/demo/failure
+```
+
+Repeated requests to this endpoint increase the HTTP error rate. The failed requests can also be identified in the JSON logs using their trace IDs.
+
+To simulate application unavailability:
+
+```bash
+docker compose stop backend
+```
+
+Prometheus detects the unavailable target, and Grafana displays the DOWN status.
+
+Restore the application:
+
+```bash
+docker compose start backend
+```
+
+The demonstration video and screenshots provide evidence of the monitoring and failure detection results.
+
+### 7. Shutdown
+
+```bash
+docker compose down
+```
+
+Bin data is stored in memory and is lost when the backend restarts.
