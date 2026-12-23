@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: SmartBin
+    orgId: 1
+    folder: SmartBin
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
